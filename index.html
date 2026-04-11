@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+  <main class="app-shell">
+    <header class="app-header">
+      <p class="eyebrow">Live forecast</p>
+      <h1>Weather App</h1>
+      <p>Search any city or use your location for the current weather and the next few days.</p>
+    </header>
+
+    <form class="search-panel" id="searchForm">
+      <label class="sr-only" for="city">City name</label>
+      <input type="search" id="city" name="city" placeholder="Enter city name" autocomplete="address-level2">
+      <button type="submit" id="searchButton">Search</button>
+      <button type="button" class="secondary-button" id="locationButton">Use my location</button>
+    </form>
+
+    <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    <div class="loader" id="loader" aria-hidden="true"></div>
+
+    <section class="weather-panel" id="weatherBox" aria-live="polite">
+      <div class="weather-summary">
+        <img id="icon" src="https://openweathermap.org/img/wn/02d@2x.png" alt="Weather icon">
+        <div>
+          <p class="eyebrow" id="weatherLabel">Ready for forecast</p>
+          <h2 id="cityName">Search a city</h2>
+          <p id="condition">Current weather, wind, humidity, and a 5-day outlook.</p>
+        </div>
+      </div>
+
+      <div class="temperature-row">
+        <p class="temperature" id="temp">--°C</p>
+        <p id="feelsLike">Feels like --°C</p>
+      </div>
+
+      <div class="detail-grid" aria-label="Weather details">
+        <div>
+          <span>Humidity</span>
+          <strong id="humidity">--</strong>
+        </div>
+        <div>
+          <span>Wind</span>
+          <strong id="wind">--</strong>
+        </div>
+        <div>
+          <span>Pressure</span>
+          <strong id="pressure">--</strong>
+        </div>
+        <div>
+          <span>Visibility</span>
+          <strong id="visibility">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="forecast-section" aria-labelledby="forecastTitle">
+      <div class="section-heading">
+        <h2 id="forecastTitle">5-day forecast</h2>
+        <p id="forecastHint">Search to load the next few days.</p>
+      </div>
+      <div class="forecast" id="forecast" aria-live="polite"></div>
+    </section>
+  </main>
+  <!-- FOOTER -->
+<footer>
+  <p>© 2026 shahriarevan.com | All Rights Reserved</p>
+
+   <div class="visitor-box">
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=shahriarevan-weather-app" />
+</div>
+</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
