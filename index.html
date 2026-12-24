@@ -2,80 +2,100 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weather App</title>
+  <meta name="description" content="Live weather for any city: scrub through the next 24 hours and watch the sky change with it.">
+  <meta name="theme-color" content="#123a63">
+  <meta property="og:title" content="Weather App">
+  <meta property="og:description" content="Scrub through the next 24 hours and watch the sky change with it.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@200..700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="theme-default">
-  <main class="app-shell">
-    <header class="app-header">
-      <p class="eyebrow">Live forecast</p>
-      <h1>Weather App</h1>
-      <p>Search any city or use your location for the current weather and the next few days.</p>
-    </header>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
 
-    <form class="search-panel" id="searchForm">
-      <label class="sr-only" for="city">City name</label>
-      <input type="search" id="city" name="city" placeholder="Enter city name" autocomplete="address-level2">
-      <button type="submit" id="searchButton">Search</button>
-      <button type="button" class="secondary-button" id="locationButton">Use my location</button>
+  <header class="bar">
+    <a class="brand" href="./">Weather</a>
+
+    <form class="search" id="searchForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="city" type="text" placeholder="Search a city" autocomplete="off" spellcheck="false"
+             role="combobox" aria-label="Search a city" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <ul id="suggest" role="listbox" aria-label="Cities" hidden></ul>
     </form>
 
-    <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
-    <div class="loader" id="loader" aria-hidden="true"></div>
+    <div class="tools">
+      <button class="btn round" id="locate" type="button" aria-label="Use my location" title="Use my location">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z"/></svg>
+      </button>
+      <button class="btn unit" id="unit" type="button" aria-label="Switch between Celsius and Fahrenheit"><b>°C</b><span>°F</span></button>
+    </div>
+  </header>
 
-    <section class="weather-panel" id="weatherBox" aria-live="polite">
-      <div class="weather-summary">
-        <img id="icon" src="https://openweathermap.org/img/wn/02d@2x.png" alt="Weather icon">
-        <div>
-          <p class="eyebrow" id="weatherLabel">Ready for forecast</p>
-          <h2 id="cityName">Search a city</h2>
-          <p id="condition">Current weather, wind, humidity, and a 5-day outlook.</p>
+  <main id="app" aria-busy="true">
+    <nav class="saved" id="saved" aria-label="Saved cities"></nav>
+
+    <section class="hero" aria-labelledby="place">
+      <div class="now">
+        <div class="placeline">
+          <h1 id="place">Loading weather</h1>
+          <button class="btn round small" id="star" type="button" aria-pressed="false" aria-label="Save this city">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.800l5.900-.8z"/></svg>
+          </button>
+          <button class="btn round small" id="share" type="button" aria-label="Copy a link to this city">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v6h14v-6"/></svg>
+          </button>
         </div>
+        <p class="when" id="when">&nbsp;</p>
+        <p class="temp" id="temp">--°</p>
+        <p class="cond" id="cond">&nbsp;</p>
+        <p class="range" id="range">&nbsp;</p>
       </div>
+      <ul class="advice" id="advice" aria-label="What to expect"></ul>
+    </section>
 
-      <div class="temperature-row">
-        <p class="temperature" id="temp">--°C</p>
-        <p id="feelsLike">Feels like --°C</p>
+    <section class="panel hours" aria-labelledby="hoursTitle">
+      <div class="head">
+        <h2 id="hoursTitle">Next 24 hours</h2>
+        <p id="hoursHint">Drag to move through the day</p>
+        <button class="btn text" id="backNow" type="button" hidden>Back to now</button>
       </div>
-
-      <div class="detail-grid" aria-label="Weather details">
-        <div>
-          <span>Humidity</span>
-          <strong id="humidity">--</strong>
-        </div>
-        <div>
-          <span>Wind</span>
-          <strong id="wind">--</strong>
-        </div>
-        <div>
-          <span>Pressure</span>
-          <strong id="pressure">--</strong>
-        </div>
-        <div>
-          <span>Visibility</span>
-          <strong id="visibility">--</strong>
-        </div>
+      <div class="chart" id="chart">
+        <svg id="curve" aria-hidden="true"></svg>
+        <input id="scrub" type="range" min="0" max="23" value="0" step="1" aria-label="Hour of the forecast">
       </div>
     </section>
 
-    <section class="forecast-section" aria-labelledby="forecastTitle">
-      <div class="section-heading">
-        <h2 id="forecastTitle">5-day forecast</h2>
-        <p id="forecastHint">Search to load the next few days.</p>
-      </div>
-      <div class="forecast" id="forecast" aria-live="polite"></div>
-    </section>
+    <div class="cols">
+      <section class="panel" aria-labelledby="daysTitle">
+        <div class="head"><h2 id="daysTitle">10 days</h2></div>
+        <ol class="days" id="days"></ol>
+      </section>
+
+      <section class="panel details" aria-labelledby="detTitle">
+        <div class="head"><h2 id="detTitle">Conditions</h2></div>
+        <div class="air" id="air"></div>
+        <dl class="facts" id="facts"></dl>
+      </section>
+
+      <section class="panel sun" aria-labelledby="sunTitle">
+        <div class="head"><h2 id="sunTitle">Sun and moon</h2></div>
+        <div id="sunbox"></div>
+      </section>
+    </div>
   </main>
-  <!-- FOOTER -->
-<footer>
-  <p>© 2026 shahriarevan.com | All Rights Reserved</p>
 
-   <div class="visitor-box">
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=shahriarevan-weather-app" />
-</div>
-</footer>
+  <footer>
+    <p>Weather and air quality data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+    <p>Built by <a href="https://shahriarevan.com">Shahriar Evan</a></p>
+  </footer>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="sky.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
